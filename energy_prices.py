@@ -43,6 +43,12 @@ def main(argv: List[str] | None = None) -> int:
         default="https://energypress.gr/",
         help="URL to the energypress diagram page",
     )
+    parser.add_argument(
+        "-o",
+        "--outfile",
+        default="energy_prices.txt",
+        help="write output to this text file",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -51,8 +57,13 @@ def main(argv: List[str] | None = None) -> int:
         print(f"Error fetching or parsing data: {exc}")
         return 1
 
-    for hour, price in zip(hours, prices):
-        print(f"{hour}: {price}")
+    with open(args.outfile, "w", encoding="utf-8") as fh:
+        for hour, price in zip(hours, prices):
+            line = f"{hour}: {price}"
+            print(line)
+            fh.write(line + "\n")
+
+    print(f"Prices written to {args.outfile}")
     return 0
 
 
